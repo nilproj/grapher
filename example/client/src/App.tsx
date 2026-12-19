@@ -1,5 +1,5 @@
 import { gql, type TypedDocumentNode } from '@apollo/client';
-import { useSuspenseQuery } from '@apollo/client/react';
+import { useSubscription, useSuspenseQuery } from '@apollo/client/react';
 
 import './App.css';
 
@@ -8,13 +8,29 @@ const HELLO: TypedDocumentNode<{ hello: string }> = gql`
     hello
   }
 `
-const App = () => {
-  const { data } = useSuspenseQuery(HELLO)
 
+const ON_TICK: TypedDocumentNode<{ tick: string }> = gql`
+  subscription {
+    tick
+  }
+`
+
+function Hello() {
+  const { data } = useSuspenseQuery(HELLO)
+  return <h1>{data.hello}</h1>
+}
+
+function Ticker() {
+  const { data } = useSubscription(ON_TICK)
+  return <p>Tick: {data?.tick}</p>
+}
+
+const App = () => {
   return (
     <div className="content">
-      <h1>{data.hello}</h1>
+      <Hello />
       <p>Start building amazing things with Grapher.</p>
+      <Ticker />
     </div>
   );
 };
